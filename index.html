@@ -32,6 +32,17 @@ progress{width:100%;height:14px}.lib{border:1px solid var(--line);border-radius:
 footer{color:var(--muted);text-align:center;padding:24px 16px 36px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .small{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word}
+
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);background:#fbfcfe;cursor:pointer}
+.drop.over{border-color:var(--brand);background:#eef6ff}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
+.thumb{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px;word-break:break-all}
+.thumb img{width:100%;height:90px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.fact p{margin:6px 0;color:var(--muted);line-height:1.5;font-size:14px}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:.03em}
+.tag-ok{background:#e6f4ee;color:var(--ok)}.tag-sug{background:#fdf3e0;color:var(--warn)}.tag-miss{background:#fdecea;color:var(--bad)}
+.packcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.packcard pre{margin:8px 0;line-height:1.55;font-family:inherit}
 </style>
 </head>
 <body>
@@ -105,8 +116,32 @@ footer{color:var(--muted);text-align:center;padding:24px 16px 36px}
 </section>
 
 <section id="content">
-<h2>Website Content</h2>
-<p class="sub">Copy-ready website sections from hero to footer. Missing client facts stay as [bracket placeholders] — prices, reviews and offers are never invented.</p>
+<h2>Website Content — Client Intake Analyzer</h2>
+<p class="sub">Our real flow: paste the full client chat, add the images and all the data the client gave. The tool analyzes everything, understands the client business, matches it with the basic content that business type needs, and builds the full website content pack. Nothing is invented — anything not found in the chat stays as a [bracket placeholder] and goes on the missing-info list.</p>
+
+<h3>1. Client intake</h3>
+<label for="intakeChat">Paste the full client chat</label>
+<textarea id="intakeChat" style="min-height:200px" placeholder="Paste the complete Fiverr / WhatsApp / email thread here — every message, in any language mix. The more complete the chat, the more accurate the content."></textarea>
+
+<label>Client images</label>
+<div class="drop" id="intakeDrop" tabindex="0" role="button" aria-label="Add client images">
+<strong>Drop client images here, or click to choose</strong>
+<div class="small">Logo, hero photo, team, work photos, gallery — add everything the client sent. Images stay in this browser and are never uploaded anywhere.</div>
+<input type="file" id="intakeFiles" accept="image/*" multiple hidden>
+</div>
+<div class="thumbs" id="intakeThumbs"></div>
+
+<label for="intakeData">Extra data &amp; links</label>
+<textarea id="intakeData" placeholder="Existing website, Instagram/Facebook links, reference sites the client liked, address, hours, price list, notes — paste everything else here, one per line."></textarea>
+
+<button class="btn" id="intakeRun">Analyze &amp; Generate Content</button>
+<p class="small">Analysis runs inside this tool from the chat and data you paste. Suggested items from the business research pack are always marked "Suggested (confirm with client)" — they are never presented as client facts.</p>
+
+<div id="intakeResults"></div>
+
+<details>
+<summary>Simple content generator (manual fields)</summary>
+<p class="small">Use this only when there is no client chat to analyze. After an intake analysis, these fields are filled from what was found.</p>
 <div class="grid">
 <div><label for="cBusiness">Business name</label><input id="cBusiness" placeholder="e.g. Bright Smile Dental"></div>
 <div><label for="cWhat">What they do</label><input id="cWhat" placeholder="e.g. Family dental care and cosmetic dentistry"></div>
@@ -120,6 +155,7 @@ footer{color:var(--muted);text-align:center;padding:24px 16px 36px}
 <button class="btn" data-gen="content">Build website content</button>
 <label for="contentOut">Website content (editable)</label><textarea class="output" id="contentOut"></textarea>
 <div><button class="btn secondary" data-copy="contentOut">Copy</button><button class="btn secondary" data-download="contentOut">Download</button><button class="btn secondary" data-save="contentOut:Website Content">Save to Library</button></div>
+</details>
 </section>
 
 <section id="messages">
@@ -438,6 +474,227 @@ SHOPIFY PRODUCT DESCRIPTION (template)
 
 SHOPIFY COLLECTION DESCRIPTION (template)
 Shop ${b} [collection name] for ${aud}. Every item is checked before dispatch. [Add one true detail about this collection.]`;
+}
+
+
+/* Client Intake Analyzer */
+const BIZ={
+tree:{label:'Tree Service',kw:['tree removal','tree service','arborist','stump grinding','tree trimming','tree care','pruning','tree company'],services:['Tree Removal','Tree Trimming & Pruning','Stump Grinding','Emergency Tree Service','Tree Health Assessment','Lot & Land Clearing'],cta:'Get a free estimate',trust:['Licensed & insured [confirm licence details]','Free on-site estimates','Emergency call-outs','Clean-up included after every job'],faqs:[['How much does tree removal cost?','[Real price range, or: Every tree is different — contact us for a free estimate based on size, location and access.]'],['Are you licensed and insured?','[Confirm licence and insurance details with the client before publishing.]'],['Do you offer emergency tree service?','[Yes/No + hours and phone number from the client.]'],['Do you clean up after the job?','[Confirm what clean-up and debris removal is included.]']]},
+salon:{label:'Salon / Beauty',kw:['hair salon','salon','barber','beauty','nails','spa','lash','makeup','haircut','stylist'],services:['Haircut & Styling','Hair Colour','Balayage & Highlights','Treatments & Care','Bridal & Event Styling','Consultation'],cta:'Book your appointment',trust:['Real client photos only','Easy online booking','Experienced stylists [confirm names/roles]','Premium products [confirm brands]'],faqs:[['How do I book an appointment?','[Real booking link, phone or message step.]'],['What are your prices?','[Real price list, or: Prices depend on hair length and service — message us for a quote.]'],['Where are you located?','[Real address and parking/visit detail.]'],['Do you accept walk-ins?','[Confirm walk-in policy.]']]},
+restaurant:{label:'Restaurant / Cafe',kw:['restaurant','cafe','coffee shop','bakery','burger','pizza','kitchen','menu','dining','food truck'],services:['Dine-In','Takeaway','Delivery','Catering','Private Events','Daily Specials'],cta:'Order now / Book a table',trust:['Fresh ingredients','Real food photos','Easy online ordering [confirm link]','Family friendly'],faqs:[['What are your opening hours?','[Real opening hours.]'],['Do you offer delivery?','[Delivery areas, minimum order and link.]'],['Can I book a table or event?','[Booking step and contact.]'],['Do you have vegetarian / halal / gluten-free options?','[Confirm real options only.]']]},
+cleaning:{label:'Cleaning Service',kw:['cleaning service','house cleaning','deep clean','maid','janitorial','pressure washing','window cleaning'],services:['Regular Home Cleaning','Deep Cleaning','Move-In / Move-Out Cleaning','Office Cleaning','Window Cleaning','End of Tenancy Cleaning'],cta:'Get a free quote',trust:['Background-checked cleaners [confirm]','Bring our own supplies [confirm]','Satisfaction guarantee [confirm terms]','Flexible scheduling'],faqs:[['How much does cleaning cost?','[Real price, hourly rate, or quote step.]'],['Do you bring your own supplies?','[Confirm supplies and equipment.]'],['Which areas do you cover?','[Real service areas.]'],['How do I book?','[Booking step and contact.]']]},
+painting:{label:'Painting',kw:['painting company','painter','house painting','interior painting','exterior painting','painters'],services:['Interior Painting','Exterior Painting','Cabinet Painting','Drywall Repair','Colour Consultation','Commercial Painting'],cta:'Request a free quote',trust:['Free written estimates','Licensed & insured [confirm]','Clean, tidy work areas','Real before/after photos'],faqs:[['How much does it cost to paint a house?','[Real range, or: It depends on size and condition — request a free estimate.]'],['How long does painting take?','[Real timeframe guidance.]'],['Do you provide the paint?','[Confirm paint and materials policy.]'],['Which areas do you serve?','[Real service areas.]']]},
+construction:{label:'Roofing / Construction',kw:['roofing','roof repair','construction','remodel','renovation','contractor','builder','siding','gutter'],services:['Roof Replacement','Roof Repair','Remodeling','Siding & Gutters','Inspections & Estimates','General Contracting'],cta:'Get a free inspection',trust:['Licensed & insured [confirm licence]','Written estimates','Warranty [confirm real terms]','Real project photos'],faqs:[['How much does a new roof / project cost?','[Real range, or: Book a free inspection for an exact quote.]'],['Are you licensed and insured?','[Confirm licence and insurance.]'],['How long will the project take?','[Real timeframe guidance.]'],['Do you offer a warranty?','[Real warranty terms only.]']]},
+dental:{label:'Dental / Medical',kw:['dental','dentist','clinic','medical','doctor','orthodont','physiotherapy','therapy clinic','healthcare'],services:['Checkups & Cleaning','Cosmetic Treatment','Implants / Advanced Care','Emergency Appointments','Consultations','Preventive Care'],cta:'Book an appointment',trust:['Qualified practitioners [confirm credentials]','Gentle, patient-first care','Clear treatment plans and pricing','Easy booking'],faqs:[['How do I book an appointment?','[Real booking step.]'],['What are your opening hours?','[Real hours.]'],['Do you accept insurance / payment plans?','[Confirm real insurance and payment options.]'],['Where are you located?','[Real address and parking detail.]']]},
+law:{label:'Law Firm',kw:['law firm','attorney','lawyer','legal services','solicitor','immigration law','family law'],services:['Consultations','Case Review','Representation','Document Preparation','Negotiation','Ongoing Legal Support'],cta:'Book a consultation',trust:['Confidential consultations','Clear fees explained up front [confirm]','Experienced team [confirm credentials]','Responsive communication'],faqs:[['How much does a consultation cost?','[Real fee, or free consultation if the client offers it.]'],['Which cases do you handle?','[Real practice areas.]'],['How do I get started?','[Contact step and what documents to bring.]'],['Where is your office?','[Real address.]']]},
+realestate:{label:'Real Estate',kw:['real estate','realtor','property management','homes for sale','estate agent','brokerage'],services:['Buying a Home','Selling a Home','Property Valuation','Rentals & Management','Market Advice','Relocation Support'],cta:'Get a free valuation',trust:['Local market knowledge','Real listings and results','Clear communication at every step','[Confirm licence/registration]'],faqs:[['How much is my home worth?','[Valuation step.]'],['Which areas do you cover?','[Real areas.]'],['What are your fees?','[Real fee structure.]'],['How do I book a viewing?','[Booking step.]']]},
+fitness:{label:'Fitness / Gym',kw:['gym','fitness','personal trainer','crossfit','pilates','workout','strength training'],services:['Personal Training','Group Classes','Memberships','Nutrition Coaching','Free Trial Session','Online Coaching'],cta:'Start your free trial',trust:['Certified coaches [confirm]','Real member results [real reviews only]','Flexible membership options','Welcoming for all levels'],faqs:[['How much is membership?','[Real plans and prices.]'],['Can I try before joining?','[Free trial detail if offered.]'],['What are your opening hours?','[Real hours.]'],['Where are you located?','[Real address.]']]},
+store:{label:'E-commerce / Store',kw:['online store','shopify store','e-commerce','ecommerce','products','shop','boutique','clothing brand','store'],services:['Shop Best Sellers','New Arrivals','Collections','Sale','Gift Cards','Customer Support'],cta:'Shop now',trust:['Secure checkout','Real delivery times [confirm]','Easy returns [confirm policy]','Real product photos'],faqs:[['How long does delivery take?','[Real delivery times and areas.]'],['What is your returns policy?','[Real returns policy.]'],['How do I track my order?','[Tracking step.]'],['Which payment methods do you accept?','[Real payment methods.]']]},
+coaching:{label:'Coaching / Consulting',kw:['coach','coaching','consultant','consulting','mentor','business coach','life coach'],services:['1-to-1 Coaching','Group Programmes','Workshops','Strategy Sessions','Online Courses','Speaking'],cta:'Book a discovery call',trust:['Real client results [real testimonials only]','Clear programme structure','Personal support','[Confirm credentials]'],faqs:[['How does coaching work?','[Real process and session format.]'],['How much does it cost?','[Real pricing or application step.]'],['Who is this for?','[Real audience.]'],['How do I get started?','[Booking/application step.]']]},
+agency:{label:'Agency / Marketing',kw:['marketing agency','digital agency','seo agency','social media agency','advertising agency','branding agency'],services:['Web Design','SEO','Social Media Marketing','Paid Ads','Branding','Content Marketing'],cta:'Book a free strategy call',trust:['Real portfolio and results','Clear reporting','Dedicated point of contact','No lock-in contracts [confirm]'],faqs:[['What services do you offer?','[Real service list.]'],['How much does it cost?','[Real pricing or quote step.]'],['How fast will we see results?','[Honest timeframe, no guarantees the client cannot prove.]'],['How do we start?','[Discovery call step.]']]},
+trades:{label:'Plumbing / HVAC / Home Services',kw:['plumbing','plumber','hvac','heating','air conditioning','electrician','handyman','home services'],services:['Emergency Repairs','Installations','Maintenance & Servicing','Inspections','Upgrades','Free Estimates'],cta:'Call now for service',trust:['Licensed & insured [confirm]','Upfront pricing [confirm]','Fast response times','Guaranteed workmanship [confirm terms]'],faqs:[['Do you offer emergency service?','[Yes/No + hours and phone.]'],['How much does it cost?','[Real pricing or estimate step.]'],['Which areas do you cover?','[Real service areas.]'],['Are you licensed and insured?','[Confirm licence and insurance.]']]},
+auto:{label:'Auto Services',kw:['auto repair','car repair','mechanic','detailing','car wash','tire','automotive','dealership'],services:['Diagnostics & Repair','Maintenance & Servicing','Detailing','Tyres / Tires','Inspections','Estimates'],cta:'Book your service',trust:['Certified technicians [confirm]','Written estimates before work starts','Real workshop photos','Warranty on work [confirm terms]'],faqs:[['How do I book?','[Booking step and phone.]'],['How long does servicing take?','[Real timeframe.]'],['Do you offer a warranty?','[Real warranty terms.]'],['Where are you located?','[Real address and hours.]']]},
+photography:{label:'Photography',kw:['photographer','photography','wedding photos','portrait','photo studio','videographer'],services:['Weddings','Portraits','Events','Brand Photography','Family Sessions','Editing & Albums'],cta:'Check your date',trust:['Real portfolio galleries','Clear packages and pricing','Fast delivery [confirm timeframe]','Friendly, relaxed sessions'],faqs:[['How much do you charge?','[Real packages/prices.]'],['How far do you travel?','[Real travel areas.]'],['How long until we get our photos?','[Real delivery timeframe.]'],['How do we book?','[Booking and deposit step.]']]},
+wellness:{label:'Yoga / Wellness',kw:['yoga','wellness','meditation','massage','holistic','retreat','mindfulness'],services:['Group Classes','Private Sessions','Online Classes','Workshops & Retreats','Memberships','Beginner Courses'],cta:'Book your first class',trust:['Certified instructors [confirm]','Welcoming for beginners','Real class photos','Flexible class packs'],faqs:[['I am a beginner — can I join?','[Confirm beginner policy.]'],['What are your class times?','[Real timetable.]'],['How much are classes?','[Real prices/packs.]'],['What should I bring?','[Real guidance.]']]},
+general:{label:'General Business',kw:[],services:['[Service 1]','[Service 2]','[Service 3]'],cta:'Contact us today',trust:['Clear communication','Honest guidance','Work checked before delivery','Easy to contact'],faqs:[['How do I get started?','[Real first step.]'],['What does it cost?','[Real price, range, or quote step.]'],['Which areas do you cover?','[Real areas.]'],['How long does it take?','[Real timeframe.]']]}
+};
+const PAGE_WORDS=['home','about','services','service pages','gallery','reviews','testimonials','contact','booking','pricing','prices','faq','blog','shop','store','menu','portfolio','team','locations','service areas','before and after','packages','membership','classes','events'];
+const TONE_WORDS=['premium','luxury','friendly','professional','modern','clean','minimal','bold','warm','elegant','fun','serious','trustworthy','high-end','cinematic','simple','colourful','colorful','dark','light'];
+function snippet(text,idx,len){if(idx==null||idx<0)return'';const s=Math.max(0,idx-40),e=Math.min(text.length,idx+(len||60)+40);return text.slice(s,e).replace(/\s+/g,' ').trim()}
+function cleanName(s){return (s||'').replace(/\s+/g,' ').replace(/\s+(in|based|located|and we|and i|we are|website|site).*$/i,'').replace(/[,.;:]+$/,'').trim()}
+function titleCase(s){return s.replace(/\b\w/g,c=>c.toUpperCase())}
+function analyzeIntake(chat,data){
+  const text=((chat||'')+'\n'+(data||'')).trim();const low=text.toLowerCase();const src={};
+  const info={business:'',type:'general',typeLabel:'General Business',services:[],suggestedServices:[],city:'',phone:'',email:'',links:[],social:[],prices:[],offers:[],pages:[],tone:[],references:[],deadlines:[],instructions:[],hours:'',address:'',sources:src};
+  // business name
+  const namePats=[/(?:business name|company name|brand name|shop name|salon name|restaurant name|clinic name|store name)\s*(?:is|:|-)?\s*["“]?([A-Z][A-Za-z0-9&'’.\- ]{2,55})/,/(?:my|our) (?:business|company|shop|salon|restaurant|clinic|store|brand) is (?:called |named )?["“]?([A-Z][A-Za-z0-9&'’.\- ]{2,55})/,/(?:business|company|brand)\s*:\s*["“]?([A-Z][A-Za-z0-9&'’.\- ]{2,55})/,/(?:called|named)\s+["“]([^"”]{2,55})["”]/];
+  for(const re of namePats){const m=text.match(new RegExp(re.source,'i'));if(m&&/^[A-Z]/.test(m[1].trim())){info.business=cleanName(m[1]);src.business=snippet(text,m.index,m[0].length);break}}
+  // type scoring
+  let best=0;for(const[key,b]of Object.entries(BIZ)){let score=0;for(const k of b.kw){const hits=low.split(k).length-1;score+=hits*(k.includes(' ')?3:1)}if(score>best){best=score;info.type=key}}
+  info.typeLabel=BIZ[info.type].label;if(best>0)src.type='Matched business keywords in the chat ('+best+' points) for: '+info.typeLabel;
+  // services: research list matched in chat = confirmed; explicit list in chat
+  const research=BIZ[info.type].services;
+  for(const s of research){const key=s.toLowerCase().replace(/ & /g,' ').split(' ').filter(w=>w.length>3).slice(0,2).join(' ');if(key&&low.includes(key))info.services.push(s)}
+  const svcMatch=text.match(/services?\s*(?:include|includes|are|we offer|offered|:|-)\s*([^\n.]{5,220})/i);
+  if(svcMatch){src.services=snippet(text,svcMatch.index,svcMatch[0].length);
+    svcMatch[1].split(/,| and | & /).map(x=>x.trim().replace(/^(we|i)\s+(do|offer|provide)\s+/i,'')).filter(x=>x.length>2&&x.length<60).forEach(x=>{const t=titleCase(x);if(!info.services.some(s=>s.toLowerCase().startsWith(t.toLowerCase())||t.toLowerCase().startsWith(s.toLowerCase())))info.services.push(t)})}
+  info.suggestedServices=research.filter(s=>!info.services.includes(s));
+  // city
+  let cm=text.match(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?,\s[A-Z]{2})\b/);
+  if(!cm)cm=text.match(/\b(?:based in|located in|serving|in|near)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\b/);
+  if(cm&&!/^(The|My|Our|This|That|Your|New York City)$/.test(cm[1])){info.city=cm[1];src.city=snippet(text,cm.index,cm[0].length)}
+  if(/new york/i.test(text)&&!info.city){info.city='New York';src.city=snippet(text,low.indexOf('new york'),8)}
+  // contact
+  const pm=text.match(/(?:\(?\+?\d[\d\s().-]{7,}\d)/);if(pm&&pm[0].replace(/\D/g,'').length>=9){info.phone=pm[0].trim();src.phone=snippet(text,pm.index,pm[0].length)}
+  const em=text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);if(em){info.email=em[0];src.email=snippet(text,em.index,em[0].length)}
+  const urls=text.match(/https?:\/\/[^\s)>\]]+|www\.[^\s)>\]]+/gi)||[];
+  info.links=[...new Set(urls.map(u=>u.replace(/[.,;]+$/,'')))];
+  info.social=info.links.filter(u=>/instagram|facebook|tiktok|linkedin|youtube|twitter|x\.com/i.test(u));
+  info.references=info.links.filter(u=>!info.social.includes(u)).filter(u=>{const i=low.indexOf(u.toLowerCase());const around=low.slice(Math.max(0,i-80),i+u.length+20);return /reference|example|like this|inspiration|similar|competitor|look at/.test(around)});
+  if(info.links.length)src.links=info.links.join('  ·  ');
+  // prices and offers, only if stated
+  const priceHits=text.match(/\$\s?\d[\d,]*(?:\.\d{2})?(?:\s?(?:-|to)\s?\$?\d[\d,]*)?(?:\s?(?:per|\/)\s?\w+)?/g)||[];
+  info.prices=[...new Set(priceHits.map(x=>x.trim()))].slice(0,8);
+  if(info.prices.length)src.prices=snippet(text,text.indexOf(info.prices[0]),30);
+  const offerHits=text.match(/\b\d{1,2}%\s?off\b|\bfree (?:estimates?|quotes?|consultations?|trials?|delivery)\b|\bdiscount\b[^.\n]{0,40}/gi)||[];
+  info.offers=[...new Set(offerHits.map(x=>x.trim()))].slice(0,6);
+  // pages, tone
+  info.pages=PAGE_WORDS.filter(w=>new RegExp('\\b'+w.replace(/ /g,'\\s')+'\\b','i').test(text)).map(titleCase);
+  info.tone=TONE_WORDS.filter(w=>low.includes(w));
+  // deadlines + instructions + hours + address
+  const dl=text.match(/\b(?:deadline|by|before|within|urgent|asap|as soon as possible)[^.\n]{0,60}/gi)||[];
+  info.deadlines=[...new Set(dl.map(x=>x.trim()))].filter(x=>/deadline|urgent|asap|soon|day|week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d/.test(x.toLowerCase())).slice(0,5);
+  info.instructions=text.split('\n').map(x=>x.trim()).filter(x=>x.length>12&&x.length<220&&/\b(must|please|do not|don't|make sure|only|no dummy|real photos|exactly)\b/i.test(x)).slice(0,8);
+  const hm=text.match(/\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\s*(?:-|to|–)\s*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*[^.\n]{0,40}/i)||text.match(/\bopen(?:ing)? hours?\s*[:\-]?\s*([^\n.]{4,60})/i);
+  if(hm){info.hours=hm[0].trim();src.hours=snippet(text,hm.index,hm[0].length)}
+  const am=text.match(/\b\d{1,6}\s+[A-Z][A-Za-z0-9. ]+\b(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b[^.\n]{0,40}/);
+  if(am){info.address=am[0].trim();src.address=snippet(text,am.index,am[0].length)}
+  return info;
+}
+function intakeMissing(info,imageCount){
+  const miss=[];
+  if(!info.business)miss.push('Business name (exact spelling)');
+  miss.push('Logo file (best quality you have)');
+  if(!imageCount)miss.push('Real photos for hero, about, services and gallery');
+  if(!info.phone)miss.push('Phone number to show on the website');
+  if(!info.email)miss.push('Email address for enquiries');
+  if(!info.address)miss.push('Business address (or confirm service-area only)');
+  if(!info.hours)miss.push('Opening hours');
+  if(!info.city)miss.push('City and areas you serve');
+  if(!info.services.length)miss.push('Final list of services you want shown');
+  if(!info.prices.length)miss.push('Prices to show, or confirm "contact us for a quote"');
+  if(!info.social.length)miss.push('Instagram / Facebook / other social links');
+  miss.push('Real customer reviews with names (only if you want a reviews section)');
+  return miss;
+}
+function buildIntakePack(info){
+  const biz=BIZ[info.type];
+  const name=info.business||'[Business Name]',city=info.city||'[City]',phone=info.phone||'[phone number]',email=info.email||'[email address]';
+  const tone=info.tone.length?info.tone.join(', '):'warm, clear, professional';
+  const cta=biz.cta;
+  const confirmed=info.services.length?info.services:biz.services.slice(0,3).map(s=>s+' [Suggested (confirm with client)]');
+  const svcBody=confirmed.map(s=>{const clean=s.replace(/ \[Suggested.*$/,'');return clean+'\n'+clean+' in '+city+' by '+name+'. [Add the real detail: what is included, who it is for'+(info.prices.length?', and the confirmed price':'')+'.]'}).join('\n\n');
+  const priceLine=info.prices.length?'Prices mentioned by the client: '+info.prices.join(', ')+' — confirm which service each price belongs to before publishing.':'Prices: [real price, range, or "Contact us for a quote" — no price was stated in the chat.]';
+  const offerLine=info.offers.length?'\nOffer mentioned by the client: '+info.offers.join(', ')+' — confirm terms before publishing.':'';
+  const faqBody=biz.faqs.map(([q,a])=> 'Q: '+q+'\nA: '+a).join('\n\n');
+  const sections=[
+  ['HERO','Heading: '+biz.label+' in '+city+', done properly.\nSubheading: '+name+' helps customers across '+city+' with clear communication and work that is checked before delivery. [Add one real benefit the client confirms.]\nButton: '+cta+'\nSecond button: View our services\nTone: '+tone],
+  ['ABOUT','Welcome to '+name+'. We provide '+biz.label.toLowerCase()+' services for customers across '+city+'. [Add the real story: when the business started, who runs it, and what makes it different — only facts the client confirms.]\n\nOur promise is simple: clear communication, honest guidance, and no surprises.'+offerLine],
+  ['SERVICES',svcBody+'\n\n'+priceLine+(info.suggestedServices.length?'\n\nSuggested services for this business type — Suggested (confirm with client) before adding: '+info.suggestedServices.join(', ')+'.':'')],
+  ['WHY CHOOSE US',biz.trust.map(t=>'- '+t).join('\n')+'\n- Clear communication: you always know the next step.\n- Checked before delivery: every detail is reviewed before you see it.'],
+  ['PROCESS / HOW IT WORKS','1. Tell us what you need — call '+phone+', email '+email+', or send the form.\n2. We confirm details, timing and price in writing.\n3. We do the work and keep you updated.\n4. You review the result, we fix anything needed, then deliver.'],
+  ['FAQ',faqBody],
+  ['CONTACT','Ready to start? Contact '+name+' today.\nPhone: '+phone+'\nEmail: '+email+'\nAddress: '+(info.address||'[business address]')+'\nHours: '+(info.hours||'[opening hours]')+(info.social.length?'\nSocial: '+info.social.join('  ·  '):'\nSocial: [social links]')],
+  ['FOOTER',name+' — '+biz.label+' in '+city+'. © [year] '+name+'. All rights reserved.'+(info.pages.length?'\nPages the client asked about: '+info.pages.join(', ')+'.':'')]
+  ];
+  return sections;
+}
+function imagePlanFor(files,info){
+  const name=(info.business||'business').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const city=(info.city||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return files.map((f,i)=>{
+    const fn=f.name.toLowerCase();let section;
+    if(/logo/.test(fn))section='Header / logo';
+    else if(/hero|banner|home|cover|main/.test(fn))section='Hero';
+    else if(/about|team|owner|staff|us\b/.test(fn))section='About';
+    else if(/before|after|gallery|work|project|result/.test(fn))section='Gallery / results';
+    else if(/product|shop|item/.test(fn))section='Shop / product';
+    else if(/service/.test(fn))section='Services';
+    else section=i===0?'Hero':i===1?'About':(i%2?'Services':'Gallery / results');
+    const ext=(f.name.match(/\.[a-z0-9]+$/i)||['.jpg'])[0].toLowerCase();
+    const svc=(info.services[0]||BIZ[info.type].label).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const fileName=name+'-'+svc+(city?'-'+city:'')+'-'+section.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+(i+1)+ext;
+    const alt=(info.business||'[Business Name]')+' — '+(info.services[0]||BIZ[info.type].label)+(info.city?' in '+info.city:'')+' ('+section+')';
+    return {original:f.name,section,fileName,alt};
+  });
+}
+function missingMessage(info,miss){
+  return 'Hi '+(info.business||'[Name]')+', thank you for all the details so far. To finish your website content properly, I still need a few things from you:\n\n'+miss.map((m,i)=>(i+1)+'. '+m).join('\n')+'\n\nPlease send whatever you have — I will use only your real information and will not invent prices, reviews or offers.';
+}
+if(typeof document!=='undefined'&&document.getElementById('intakeRun')){
+  let intakeImages=[],intakeSections=[],intakeFullText='',intakeMissingText='';
+  const drop=$('intakeDrop'),fileInput=$('intakeFiles');
+  function renderThumbs(){
+    $('intakeThumbs').innerHTML=intakeImages.map((f,i)=>'<div class="thumb"><img src="'+f.url+'" alt=""><div>'+esc(f.name)+'</div><button class="btn secondary" data-rmimg="'+i+'" style="padding:6px 10px;margin-top:6px">Remove</button></div>').join('');
+    document.querySelectorAll('[data-rmimg]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.rmimg);URL.revokeObjectURL(intakeImages[i].url);intakeImages.splice(i,1);renderThumbs()});
+  }
+  function addFiles(list){
+    [...list].filter(f=>f.type.startsWith('image/')).forEach(f=>intakeImages.push({name:f.name,url:URL.createObjectURL(f)}));
+    renderThumbs();if(intakeImages.length)toast(intakeImages.length+' image(s) added — they stay in this browser');
+  }
+  drop.onclick=()=>fileInput.click();
+  drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click()}};
+  fileInput.onchange=()=>{addFiles(fileInput.files);fileInput.value=''};
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+  drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+  function factRow(label,value,source){
+    const found=value&&(!Array.isArray(value)||value.length);
+    const shown=Array.isArray(value)?value.join(', '):value;
+    return '<div class="fact"><strong>'+esc(label)+'</strong> '+(found?'<span class="tag tag-ok">FOUND IN CHAT</span>':'<span class="tag tag-miss">NOT FOUND</span>')+'<p>'+(found?esc(shown):'Not found in the chat or data — ask the client, do not invent it.')+'</p>'+(source?'<p class="small">Source: “'+esc(source)+'”</p>':'')+'</div>';
+  }
+  $('intakeRun').onclick=()=>{
+    const chat=$('intakeChat').value.trim(),data=$('intakeData').value.trim();
+    if(!chat&&!data)return toast('Paste the client chat first');
+    const info=analyzeIntake(chat,data);
+    intakeSections=buildIntakePack(info);
+    const miss=intakeMissing(info,intakeImages.length);
+    intakeMissingText=missingMessage(info,miss);
+    const plan=imagePlanFor(intakeImages,info);
+    intakeFullText='WEBSITE CONTENT PACK — '+(info.business||'[Business Name]')+' ('+info.typeLabel+(info.city?', '+info.city:'')+')\n\n'+intakeSections.map(([t,b])=>t+'\n'+b).join('\n\n')+'\n\nIMAGE PLAN (suggestion — confirm placement)\n'+(plan.length?plan.map((p,i)=>(i+1)+'. '+p.original+' → '+p.section+' | File name: '+p.fileName+' | Alt text: '+p.alt).join('\n'):'No images added yet.')+'\n\nMISSING INFO — ASK THE CLIENT\n'+miss.map((m,i)=>(i+1)+'. '+m).join('\n');
+    const biz=BIZ[info.type];
+    $('intakeResults').innerHTML=
+    '<h3>2. What we understood</h3>'+
+    factRow('Business name',info.business,info.sources.business)+
+    factRow('Business type',info.typeLabel,info.sources.type)+
+    factRow('Services confirmed in chat',info.services,info.sources.services)+
+    factRow('City / area',info.city,info.sources.city)+
+    factRow('Phone',info.phone,info.sources.phone)+
+    factRow('Email',info.email,info.sources.email)+
+    factRow('Links',info.links,info.sources.links)+
+    factRow('Social links',info.social,'')+
+    factRow('Reference sites',info.references,'')+
+    factRow('Prices stated',info.prices,info.sources.prices)+
+    factRow('Offers stated',info.offers,'')+
+    factRow('Pages / sections mentioned',info.pages,'')+
+    factRow('Tone words',info.tone,'')+
+    factRow('Address',info.address,info.sources.address)+
+    factRow('Opening hours',info.hours,info.sources.hours)+
+    (info.deadlines.length?factRow('Deadlines / urgency',info.deadlines,''):'')+
+    (info.instructions.length?'<div class="fact"><strong>Special instructions spotted</strong><p>'+info.instructions.map(esc).join('<br>')+'</p></div>':'')+
+    '<h3>3. Business research pack — '+esc(info.typeLabel)+'</h3>'+
+    '<div class="fact"><strong>Standard sections for this business type</strong><p>Hero, About, Services, Why Choose Us, Process, FAQ, Contact, Footer'+(info.pages.length?' — client mentioned: '+esc(info.pages.join(', ')):'')+'</p>'+
+    '<p><strong>Typical services:</strong> '+biz.services.map(s=>esc(s)+(info.services.includes(s)?' <span class="tag tag-ok">CONFIRMED</span>':' <span class="tag tag-sug">Suggested (confirm with client)</span>')).join(' · ')+'</p>'+
+    '<p><strong>Trust elements:</strong> '+biz.trust.map(esc).join(' · ')+'</p>'+
+    '<p><strong>Main call to action:</strong> '+esc(biz.cta)+'</p></div>'+
+    '<h3>4. Website content pack</h3>'+
+    intakeSections.map(([t,b],i)=>'<div class="packcard"><strong>'+esc(t)+'</strong><pre>'+esc(b)+'</pre><button class="btn secondary" data-intakecopy="'+i+'">Copy this section</button></div>').join('')+
+    '<label for="intakeOut">Full content pack (editable)</label><textarea class="output" id="intakeOut"></textarea>'+
+    '<div><button class="btn secondary" id="intakeCopyFull">Copy full pack</button><button class="btn secondary" id="intakeDownload">Download</button><button class="btn secondary" id="intakeSave">Save to Library</button></div>'+
+    '<h3>5. Image plan</h3>'+
+    '<p class="small">Images were not uploaded anywhere — they stay in this browser. Placement below is a suggestion based on order and file name; confirm each one before using it.</p>'+
+    (plan.length?plan.map((p,i)=>'<div class="fact"><strong>'+(i+1)+'. '+esc(p.original)+'</strong> <span class="tag tag-sug">Suggested (confirm with client)</span><p>Section: '+esc(p.section)+'<br>Suggested file name: '+esc(p.fileName)+'<br>Alt text: '+esc(p.alt)+'</p></div>').join(''):'<div class="fact"><strong>No images added</strong> <span class="tag tag-miss">NOT FOUND</span><p>Add the client images above and run the analysis again to get a placement plan.</p></div>')+
+    '<h3>6. Missing info — ask the client</h3>'+
+    '<div class="fact"><p>'+miss.map((m,i)=>(i+1)+'. '+esc(m)).join('<br>')+'</p></div>'+
+    '<label for="intakeMissingOut">Ready-to-send message (editable)</label><textarea class="output" id="intakeMissingOut" style="min-height:180px"></textarea>'+
+    '<div><button class="btn secondary" id="intakeCopyMissing">Copy message</button><button class="btn secondary" id="intakeSaveMissing">Save to Library</button></div>';
+    $('intakeOut').value=intakeFullText;
+    $('intakeMissingOut').value=intakeMissingText;
+    document.querySelectorAll('[data-intakecopy]').forEach(b=>b.onclick=()=>{const s=intakeSections[Number(b.dataset.intakecopy)];copyText(s[0]+'\n'+s[1])});
+    $('intakeCopyFull').onclick=()=>copyText($('intakeOut').value);
+    $('intakeDownload').onclick=()=>download('website-content-pack.txt',$('intakeOut').value);
+    $('intakeSave').onclick=()=>{saveItem('Website Content','Website Content — '+(info.business||'Client intake'),$('intakeOut').value);toast('Saved to Library')};
+    $('intakeCopyMissing').onclick=()=>copyText($('intakeMissingOut').value);
+    $('intakeSaveMissing').onclick=()=>{saveItem('Message','Missing info request — '+(info.business||'Client'),$('intakeMissingOut').value);toast('Saved to Library')};
+    // prefill simple generator
+    if(info.business)$('cBusiness').value=info.business;
+    $('cWhat').value=info.typeLabel;if(info.city)$('cCity').value=info.city;
+    if(info.tone.length)$('cTone').value=info.tone.join(', ');
+    $('cCta').value=biz.cta;
+    if(info.services.length)$('cServices').value=info.services.join('\n');
+    toast('Analysis complete — review every section before sending');
+    $('intakeResults').scrollIntoView({behavior:'smooth'});
+  };
 }
 
 /* Messages */
