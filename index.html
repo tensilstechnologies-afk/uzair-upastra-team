@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzair — Upastra Team</title>
+<meta name="description" content="Uzair — Upastra Team toolkit: QA delivery check, prompt builder, SEO pack, website content, client messages, delivery checklists and saved library in one place.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14213d;--muted:#5b6b82;--line:#e3e8f2;--brand:#0b6bcb;--brand2:#0aa6a6;--ok:#12805c;--warn:#b7791f;--bad:#c0392b;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}header{background:linear-gradient(120deg,#0b2a5b,#0b6bcb 55%,#0aa6a6);color:#fff;padding:28px 20px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}header .wrap{padding:0}
+h1{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:-.02em}.tag{opacity:.92;margin:8px 0 0;font-size:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:650;font-size:14px}
+nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:22px;box-shadow:0 8px 28px rgba(20,33,61,.06)}
+section.active{display:block}h2{margin:0 0 8px;font-size:24px}h3{margin:20px 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}section{padding:16px}}
+label{display:block;font-weight:650;font-size:14px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}textarea.output{min-height:280px;background:#fbfcfe;line-height:1.55}
+.btn{display:inline-block;border:0;background:var(--brand);color:#fff;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:750;font-size:15px;margin:14px 8px 0 0}
+.btn.secondary{background:#eef3fa;color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.03em}
+.b-DONE{background:#e6f4ee;color:var(--ok)}.b-PARTIAL{background:#fdf3e0;color:var(--warn)}.b-NOTDONE{background:#fdecea;color:var(--bad)}
+.score{font-size:42px;font-weight:850}.finding{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.finding p{margin:6px 0;color:var(--muted);line-height:1.5}.loc{font-size:13px;word-break:break-word}
+details{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:12px}summary{cursor:pointer;font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.check input{width:auto;margin-top:3px}
+progress{width:100%;height:14px}.lib{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+footer{color:var(--muted);text-align:center;padding:24px 16px 36px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.small{font-size:13px;color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Uzair — Upastra Team</h1>
+<p class="tag">Check it, write it, deliver it — from one place.</p>
+</div></header>
+<main class="wrap">
+<nav id="tabs" aria-label="Toolkit sections"></nav>
+
+<section id="qa" class="active">
+<h2>QA Delivery Check</h2>
+<p class="sub">Before any delivery, enter the website URL and run the check. You will get a DONE / PARTIAL / NOT DONE report — dummy text, placeholder contacts, dead links, SEO basics, images and forms, with the page and location of every problem.</p>
+<label for="qaUrl">Website URL</label>
+<div class="row">
+<div><input id="qaUrl" type="url" placeholder="https://example.com" autocomplete="url"></div>
+<button class="btn" id="qaRun">Run QA Check</button>
+</div>
+<div class="grid">
+<div><label for="qaProject">Project / client name</label><input id="qaProject" placeholder="e.g. Hair Salon Website"></div>
+<div><label for="qaBy">Checked by</label><input id="qaBy" placeholder="Your name"></div>
+</div>
+<p class="small" id="qaProgress" aria-live="polite"></p>
+<div id="qaReport"></div>
+<details>
+<summary>Site blocked the checker? Paste page content instead</summary>
+<p class="small">Only use this fallback if the URL check cannot load the site. Copy the page text, or View Source and copy all, then paste it here.</p>
+<textarea id="qaPaste" placeholder="Paste the full page text or HTML here..."></textarea>
+<button class="btn secondary" id="qaPasteRun">Check pasted content</button>
+</details>
+</section>
+
+<section id="prompt">
+<h2>Prompt Builder</h2>
+<p class="sub">Pick a prompt type, fill the details, and get one complete ready-to-copy prompt for websites and everything else.</p>
+<label for="pType">Prompt type</label><select id="pType"></select>
+<div class="grid">
+<div><label for="pTopic">Business / topic</label><input id="pTopic" placeholder="e.g. Luxury hair salon in New York"></div>
+<div><label for="pAudience">Audience</label><input id="pAudience" placeholder="e.g. Women aged 25-45 booking appointments"></div>
+<div><label for="pGoal">Goal</label><input id="pGoal" placeholder="e.g. Get appointment bookings"></div>
+<div><label for="pStyle">Style / look</label><input id="pStyle" placeholder="e.g. Clean, light, premium, lots of white space"></div>
+<div><label for="pColors">Colours</label><input id="pColors" placeholder="e.g. Ivory, soft gold, charcoal text"></div>
+<div><label for="pTone">Tone</label><input id="pTone" placeholder="e.g. Warm, professional, short sentences"></div>
+</div>
+<label for="pSections">Sections / features needed</label>
+<textarea id="pSections" placeholder="e.g. Hero, services with prices, reviews, gallery, booking form, contact, footer"></textarea>
+<div class="grid">
+<div><label for="pInclude">Must include</label><input id="pInclude" placeholder="Real photos, phone number, booking button"></div>
+<div><label for="pAvoid">Must avoid</label><input id="pAvoid" placeholder="No dummy text, no invented reviews or prices"></div>
+</div>
+<label for="pExtra">Extra details</label><textarea id="pExtra" placeholder="Anything else the AI must know..."></textarea>
+<button class="btn" data-gen="prompt">Build prompt</button>
+<label for="promptOut">Your prompt (editable)</label><textarea class="output" id="promptOut"></textarea>
+<div><button class="btn secondary" data-copy="promptOut">Copy</button><button class="btn secondary" data-download="promptOut">Download</button><button class="btn secondary" data-save="promptOut:Prompt">Save to Library</button></div>
+</section>
+
+<section id="seo">
+<h2>SEO Pack</h2>
+<p class="sub">Enter the business details and get a complete SEO pack: title, meta, slug, keywords, headings, service and location content, blog outline, FAQ, alt text and social sharing text.</p>
+<div class="grid">
+<div><label for="sBusiness">Business name</label><input id="sBusiness" placeholder="e.g. Bright Smile Dental"></div>
+<div><label for="sService">Service / product</label><input id="sService" placeholder="e.g. Teeth whitening"></div>
+<div><label for="sCity">City / location</label><input id="sCity" placeholder="e.g. Austin, TX"></div>
+<div><label for="sKeyword">Main keyword</label><input id="sKeyword" placeholder="e.g. teeth whitening in Austin"></div>
+<div><label for="sTone">Tone</label><input id="sTone" placeholder="Friendly and professional"></div>
+<div><label for="sAudience">Audience</label><input id="sAudience" placeholder="e.g. Adults who want a brighter smile"></div>
+</div>
+<button class="btn" data-gen="seo">Build SEO pack</button>
+<label for="seoOut">SEO pack (editable)</label><textarea class="output" id="seoOut"></textarea>
+<div><button class="btn secondary" data-copy="seoOut">Copy full pack</button><button class="btn secondary" data-download="seoOut">Download</button><button class="btn secondary" data-save="seoOut:SEO Pack">Save to Library</button></div>
+</section>
+
+<section id="content">
+<h2>Website Content</h2>
+<p class="sub">Copy-ready website sections from hero to footer. Missing client facts stay as [bracket placeholders] — prices, reviews and offers are never invented.</p>
+<div class="grid">
+<div><label for="cBusiness">Business name</label><input id="cBusiness" placeholder="e.g. Bright Smile Dental"></div>
+<div><label for="cWhat">What they do</label><input id="cWhat" placeholder="e.g. Family dental care and cosmetic dentistry"></div>
+<div><label for="cCity">City / area served</label><input id="cCity" placeholder="e.g. Austin and nearby areas"></div>
+<div><label for="cAudience">Audience</label><input id="cAudience" placeholder="e.g. Families and working professionals"></div>
+<div><label for="cTone">Tone</label><input id="cTone" placeholder="Warm, clear, professional"></div>
+<div><label for="cCta">Main call to action</label><input id="cCta" placeholder="Book an appointment"></div>
+</div>
+<label for="cServices">Services (one per line)</label>
+<textarea id="cServices" placeholder="Teeth whitening&#10;Dental implants&#10;Family checkups"></textarea>
+<button class="btn" data-gen="content">Build website content</button>
+<label for="contentOut">Website content (editable)</label><textarea class="output" id="contentOut"></textarea>
+<div><button class="btn secondary" data-copy="contentOut">Copy</button><button class="btn secondary" data-download="contentOut">Download</button><button class="btn secondary" data-save="contentOut:Website Content">Save to Library</button></div>
+</section>
+
+<section id="messages">
+<h2>Client Messages &amp; Social</h2>
+<p class="sub">Short, warm, copy-paste-ready messages, captions and reel scripts.</p>
+<label for="mType">Message type</label>
+<select id="mType">
+<option value="delivery">Delivery message</option><option value="revision">Revision reply</option>
+<option value="content">Content request</option><option value="followup">Follow-up message</option>
+<option value="caption">Social caption + hashtags</option><option value="reel">Reel hook + script</option>
+</select>
+<div class="grid">
+<div><label for="mName">Client / business name</label><input id="mName" placeholder="e.g. Sarah"></div>
+<div><label for="mTopic">Topic / project</label><input id="mTopic" placeholder="e.g. your new salon website"></div>
+<div><label for="mLink">Link (optional)</label><input id="mLink" placeholder="https://..."></div>
+<div><label for="mDetail">Detail to include</label><input id="mDetail" placeholder="e.g. homepage and booking form are ready to review"></div>
+</div>
+<button class="btn" data-gen="message">Build message</button>
+<label for="messageOut">Message (editable)</label><textarea class="output" id="messageOut"></textarea>
+<div><button class="btn secondary" data-copy="messageOut">Copy</button><button class="btn secondary" data-download="messageOut">Download</button><button class="btn secondary" data-save="messageOut:Message">Save to Library</button></div>
+</section>
+
+<section id="checklists">
+<h2>Delivery Checklists</h2>
+<p class="sub">Tick the full checklist before delivery. Checking points only — fix every unticked point or mark it PARTIAL with a reason.</p>
+<label for="clPlatform">Platform</label><select id="clPlatform"></select>
+<p><strong id="clProgressText"></strong></p><progress id="clProgress" value="0" max="100"></progress>
+<div id="clList"></div>
+<button class="btn secondary" id="clReset">Reset this checklist</button>
+<button class="btn secondary" id="clCopy">Copy checklist result</button>
+</section>
+
+<section id="library">
+<h2>Saved Library</h2>
+<p class="sub">Your saved prompts, packs, messages and QA reports. The library stays in this browser on this device, so copy or download anything you need to share.</p>
+<label for="libSearch">Search library</label><input id="libSearch" placeholder="Search by title or category...">
+<div id="libList"></div>
+</section>
+</main>
+<footer>Uzair — Upastra Team · Check it, write it, deliver it — from one place.</footer>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copied')}}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+const TABS=[['qa','QA Delivery Check'],['prompt','Prompt Builder'],['seo','SEO Pack'],['content','Website Content'],['messages','Messages & Social'],['checklists','Delivery Checklists'],['library','Saved Library']];
+$('tabs').innerHTML=TABS.map(([id,label],i)=>`<button data-tab="${id}" class="${i===0?'active':''}">${label}</button>`).join('');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  TABS.forEach(([id])=>$(id).classList.toggle('active',id===b.dataset.tab));
+  if(b.dataset.tab==='library')renderLibrary();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const v=$(b.dataset.copy).value;if(!v.trim())return toast('Generate something first');copyText(v)});
+document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>{const v=$(b.dataset.download).value;if(!v.trim())return toast('Generate something first');download('uzair-upastra-team.txt',v)});
+document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const [id,cat]=b.dataset.save.split(':');const v=$(id).value;if(!v.trim())return toast('Generate something first');saveItem(cat,cat+' — '+(v.split('\n')[0].slice(0,60)||'Untitled'),v);toast('Saved to Library')});
+
+/* Library */
+const LIB_KEY='uzair-upastra-library-v1';
+const loadLib=()=>{try{return JSON.parse(localStorage.getItem(LIB_KEY)||'[]')}catch{return[]}};
+function saveItem(category,title,content){const lib=loadLib();lib.unshift({id:Date.now(),category,title,content,date:new Date().toISOString()});localStorage.setItem(LIB_KEY,JSON.stringify(lib.slice(0,200)))}
+function renderLibrary(){
+  const q=($('libSearch').value||'').toLowerCase();
+  const lib=loadLib().filter(x=>!q||(x.title+' '+x.category+' '+x.content).toLowerCase().includes(q));
+  $('libList').innerHTML=lib.length?lib.map(x=>`<div class="lib"><strong>${esc(x.title)}</strong><div class="small">${esc(x.category)} · ${new Date(x.date).toLocaleString()}</div>
+  <pre class="small">${esc(x.content.slice(0,500))}${x.content.length>500?'…':''}</pre>
+  <button class="btn secondary" onclick="libCopy(${x.id})">Copy</button><button class="btn secondary" onclick="libDownload(${x.id})">Download</button><button class="btn secondary" onclick="libDelete(${x.id})">Delete</button></div>`).join('')
+  :'<p class="sub">Nothing saved yet. Generate a prompt, pack or message and press Save to Library.</p>';
+}
+window.libCopy=id=>{const x=loadLib().find(i=>i.id===id);if(x)copyText(x.content)};
+window.libDownload=id=>{const x=loadLib().find(i=>i.id===id);if(x)download('uzair-upastra-team.txt',x.content)};
+window.libDelete=id=>{localStorage.setItem(LIB_KEY,JSON.stringify(loadLib().filter(i=>i.id!==id)));renderLibrary();toast('Deleted')};
+$('libSearch').oninput=renderLibrary;
+
+/* QA */
+let lastReport=null,lastReportText='';
+function badge(s){return `<span class="badge b-${s.replace(' ','')}">${s}</span>`}
+function renderReport(r){
+  lastReport=r;
+  const cats=Object.entries(r.categories||{}).map(([c,v])=>`<div class="finding"><strong>${esc(c)}</strong><p>${v.DONE||0} done · ${v.PARTIAL||0} partial · ${v['NOT DONE']||0} not done</p></div>`).join('');
+  const pages=(r.pages||[]).map(p=>`<li>${p.ok?'✅':'⚠️'} <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a> ${p.statusCode?'('+p.statusCode+')':''} ${p.title?'— '+esc(p.title):''}</li>`).join('');
+  const order={'NOT DONE':0,'PARTIAL':1,'DONE':2};
+  const findings=[...(r.findings||[])].sort((a,b)=>order[a.status]-order[b.status]).map(f=>`<div class="finding">${badge(f.status)} <strong>${esc(f.title)}</strong><p>${esc(f.detail)}</p><p class="loc"><strong>Page:</strong> ${esc(f.page)}${f.location?'<br><strong>Location:</strong> '+esc(f.location):''}</p></div>`).join('');
+  $('qaReport').innerHTML=`<h3>QA Report ${badge(r.status)}</h3>
+  <p><span class="score">${r.score}</span> <strong>/ 100</strong> · ${r.counts.DONE||0} done · ${r.counts.PARTIAL||0} partial · ${r.counts['NOT DONE']||0} not done · Pages checked: ${r.pagesChecked}/${r.pagesTotal}</p>
+  <p class="small">Checked: ${esc(r.finalUrl||r.url)} · ${new Date(r.checkedAt).toLocaleString()}${$('qaProject').value?' · Project: '+esc($('qaProject').value):''}${$('qaBy').value?' · Checked by: '+esc($('qaBy').value):''}</p>
+  <h3>Pages</h3><ul>${pages}</ul><h3>By category</h3>${cats}<h3>Findings (fix NOT DONE first)</h3>${findings}
+  <button class="btn secondary" id="qaCopy">Copy report</button><button class="btn secondary" id="qaDownload">Download report</button><button class="btn secondary" id="qaSave">Save report to Library</button>`;
+  lastReportText=`QA Delivery Check — ${r.status} (${r.score}/100)\nSite: ${r.finalUrl||r.url}\nProject: ${$('qaProject').value||'[project]'}\nChecked by: ${$('qaBy').value||'[name]'}\nDate: ${new Date(r.checkedAt).toLocaleString()}\nPages checked: ${r.pagesChecked}/${r.pagesTotal}\n\n`+
+    (r.findings||[]).map((f,i)=>`${i+1}. [${f.status}] ${f.title}\n   ${f.detail}\n   Page: ${f.page}${f.location?'\n   Location: '+f.location:''}`).join('\n\n')+
+    `\n\nNote: send one test form enquiry and confirm it is received before delivery.`;
+  $('qaCopy').onclick=()=>copyText(lastReportText);
+  $('qaDownload').onclick=()=>download('qa-report.txt',lastReportText);
+  $('qaSave').onclick=()=>{saveItem('QA Report','QA Report — '+(r.finalUrl||r.url),lastReportText);toast('Saved to Library')};
+}
+async function runQa(payload){
+  const btn=$('qaRun');btn.disabled=true;
+  const steps=['Loading the page…','Checking dummy text, links and SEO…','Following internal pages…','Building your report…'];
+  let i=0;$('qaProgress').textContent=steps[0];
+  const timer=setInterval(()=>{i=Math.min(i+1,steps.length-1);$('qaProgress').textContent=steps[i]},2500);
+  try{
+    const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await res.json().catch(()=>({ok:false,error:'The checker returned an unreadable response.'}));
+    if(!res.ok||!data.ok)throw new Error(data.error||'Check failed. Try again.');
+    renderReport(data);$('qaProgress').textContent='Check complete.';
+  }catch(e){
+    $('qaProgress').textContent='';
+    $('qaReport').innerHTML=`<div class="finding">${badge('PARTIAL')} <strong>Check could not run</strong><p>${esc(e.message)}</p><p>Nothing was checked. Fix the URL and try again, or use the paste fallback below.</p></div>`;
+  }finally{clearInterval(timer);btn.disabled=false}
+}
+$('qaRun').onclick=()=>{
+  let url=$('qaUrl').value.trim();
+  if(!url)return toast('Enter a website URL first');
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  $('qaUrl').value=url;runQa({url});
+};
+$('qaUrl').addEventListener('keydown',e=>{if(e.key==='Enter')$('qaRun').click()});
+$('qaPasteRun').onclick=()=>{
+  const html=$('qaPaste').value.trim();
+  if(!html)return toast('Paste the page text or HTML first');
+  runQa({html,label:$('qaUrl').value.trim()||'Pasted page content'});
+};
+
+/* Prompt Builder */
+const PROMPT_TYPES={
+website:['Website','Build a complete business website. Include header with navigation and call button, hero, about, services, why choose us, process, reviews section using only real reviews provided, FAQ, contact form, map/contact details and footer. Make it fully responsive, fast, accessible, with unique SEO title and meta description per page.'],
+cinematic:['Cinematic Website','Build a cinematic website, NOT a static site: cinematic loading screen, smooth page/section transitions, scroll-driven animation, and small cinematic shots/chunks in sequence (for example product lifting, flame, smoke, detail close-ups, packing — adapt shots to the business, wedding-film style). Each section should feel like a short scene with a clear storyboard order, then end with menu/services, booking/order call to action and contact. Keep performance smooth on mobile.'],
+ecommerce:['E-commerce / Shopify Store','Build a complete online store: homepage, collections, product pages with variants, cart drawer, checkout flow, discounts, search, filters, policies, FAQ and contact. Use real product names, prices and photos only where provided; use [bracket placeholders] for anything missing. Test add-to-cart, discount and checkout steps.'],
+wordpress:['WordPress / Elementor Website','Build this in WordPress with Elementor using native Elementor widgets and very little custom code. Do not build a whole section as one HTML widget. Header and footer belong in Theme Builder. Keep the existing page structure and logic intact and change only what is asked. Set SEO title/meta per page and check mobile layout.'],
+wix:['Wix Website','Build this website in Wix: clean sections, mobile editor checked separately, booking/contact form connected, SEO title/meta per page, real business details only, no dummy text left anywhere.'],
+gohighlevel:['GoHighLevel Website / Funnel','Build this in GoHighLevel: landing page/funnel with clear offer, lead form connected to the CRM, calendar booking if needed, thank-you page, email/SMS follow-up workflow outline, and mobile-first layout. Test the form and confirm the lead appears in the CRM.'],
+admin:['Website with Admin Panel','Build the website plus a simple admin panel: owner login, edit page text/images/titles/SEO without code, draft and publish, media library, and rollback/backup where possible. Public design must not break when content is edited. Include a short owner guide.'],
+dashboard:['Dashboard / ERP / CRM / POS','Build a dashboard system with role-based login (admin, manager, staff), clean data tables with search/filter, add/edit/delete with confirmation, reports, and audit-friendly records. Design light, premium and uncluttered. Include demo data clearly labelled as demo, and list every module and permission.'],
+landing:['Landing Page','Build one focused landing page: strong headline, problem, solution, benefits, proof using only real proof provided, offer details, FAQ, one clear call to action repeated, lead form, and thank-you state. No menu distractions. Mobile first.'],
+image:['Image','Create this image: describe subject, setting, lighting, camera angle, colours, mood and composition in detail. Keep text in the image minimal and spelled exactly as given. No watermarks, no extra logos, no distorted hands or faces.'],
+video:['Video / Reel','Create a short video/reel plan and prompt: hook in the first 2 seconds, shot-by-shot storyboard with timing, on-screen text, voiceover lines, music mood, captions, and end call to action. Vertical 9:16 unless stated otherwise.'],
+logo:['Logo & Branding','Design a logo and mini brand direction: primary logo, icon version, colour palette with hex codes, typography pairing, and usage rules. Clean, premium, readable at small size, works in black and white.'],
+social:['Social Post / Ad','Write a social media post/ad: strong hook, short benefit-led copy, one call to action, hashtags, and a matching visual direction. Give 3 hook options. Never invent offers, prices or results.'],
+seo:['SEO / Content / Blog','Write SEO content with one main keyword used naturally: SEO title, meta description, slug, H1/H2/H3 structure, helpful body content, FAQ, internal link suggestions and image alt text. No keyword stuffing, no invented facts.'],
+email:['Email / Client Message','Write a warm, short, professional message. Address the client by name once, state what is done or needed clearly, give one next step, and keep it copy-paste ready.'],
+code:['Code / Debug','Act as a senior developer. Explain the root cause first in simple words, then give the smallest safe fix with complete code, where to place it, and how to test it. Do not break existing structure or logic.'],
+assignment:['Assignment / Learning','Create a practical assignment with learning points, a short lecture outline, step-by-step task, submission rules and checking points only (no marks). The learner must build something real and explain what they learned.'],
+general:['General / Custom','Complete this task carefully, step by step, in a clear structure. Ask nothing back unless a fact is truly missing; use [bracket placeholders] for missing facts instead of inventing them.']
+};
+$('pType').innerHTML=Object.entries(PROMPT_TYPES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function buildPrompt(){
+  const [label,guide]=PROMPT_TYPES[$('pType').value];
+  const v=id=>$(id).value.trim();
+  return `You are an expert. Create a ${label.toLowerCase()} for: ${v('pTopic')||'[business / topic]'}.
+
+GOAL
+${v('pGoal')||'[main goal]'}
+
+AUDIENCE
+${v('pAudience')||'[target audience]'}
+
+DIRECTION
+${guide}
+
+STYLE
+- Look and feel: ${v('pStyle')||'Clean, light, premium and uncluttered'}
+- Colours: ${v('pColors')||'[brand colours]'}
+- Tone: ${v('pTone')||'Warm, clear and professional'}
+
+SECTIONS / FEATURES
+${v('pSections')||'[list the sections or features needed]'}
+
+MUST INCLUDE
+${v('pInclude')||'Real business details only, clear call to action, mobile-friendly layout'}
+
+MUST AVOID
+${v('pAvoid')||'No dummy or Latin placeholder text, no invented prices, reviews, ratings, offers or contact details'}
+
+EXTRA DETAILS
+${v('pExtra')||'None'}
+
+RULES
+- Where a fact is missing, write a clear [bracket placeholder] instead of inventing it.
+- Check mobile layout, links, forms and SEO basics before calling it done.
+- Deliver the complete result in a clear structure, ready to use.`;
+}
+
+/* SEO Pack */
+function buildSeo(){
+  const b=$('sBusiness').value.trim()||'[Business Name]',s=$('sService').value.trim()||'[Service]',
+        city=$('sCity').value.trim()||'[City]',kw=$('sKeyword').value.trim()||`${s} in ${city}`,
+        tone=$('sTone').value.trim()||'Friendly and professional',aud=$('sAudience').value.trim()||'local customers';
+  const slug=kw.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return `SEO PACK — ${b}
+Service: ${s} | Location: ${city} | Main keyword: ${kw} | Tone: ${tone}
+
+SEO TITLE
+${kw.replace(/\b\w/g,c=>c.toUpperCase())} | ${b}
+
+META DESCRIPTION
+Looking for ${kw}? ${b} helps ${aud} with ${s.toLowerCase()} in ${city}. [Add one real benefit] and contact us today to [book / get a quote / ask a question].
+
+SLUG
+/${slug}/
+
+KEYWORDS
+Main: ${kw}
+Related: best ${s.toLowerCase()} ${city}, ${s.toLowerCase()} near me, ${s.toLowerCase()} cost ${city}, affordable ${s.toLowerCase()} ${city}, ${b} ${city}
+
+HEADING STRUCTURE
+H1: ${kw.replace(/\b\w/g,c=>c.toUpperCase())}
+H2: Why choose ${b} for ${s.toLowerCase()} in ${city}?
+H2: What is included in our ${s.toLowerCase()}?
+H2: How it works — simple steps
+H2: ${s} for customers across ${city}
+H2: Frequently asked questions
+H2: Book / contact ${b} today
+
+SERVICE PAGE CONTENT
+Intro: If you are looking for ${kw}, ${b} is here to help. We work with ${aud} across ${city}, with clear communication from your first message to the finished result.
+Why choose us: [Real reason 1 — experience/team], [Real reason 2 — process or guarantee the client actually offers], and [Real reason 3 — convenience, location or support]. Never publish a claim the client cannot prove.
+What is included: [Item 1], [Item 2], [Item 3] and [Item 4]. Prices: [price or "contact us for a quote" — use only the client's real pricing].
+How it works: 1) Contact us and tell us what you need. 2) We confirm details, timing and price in writing. 3) We complete the work and check it with you before delivery.
+
+UNIQUE LOCATION CONTENT (${city})
+${b} provides ${s.toLowerCase()} for customers in ${city} and nearby areas including [nearby area 1], [nearby area 2] and [nearby area 3]. Write one local detail here that is true for ${city} only — a landmark area you serve, parking/visit information, or local opening hours: [local detail]. Do not copy this paragraph to other city pages; change the local detail, examples and FAQ for every city.
+
+BLOG OUTLINE
+Title: How to choose ${s.toLowerCase()} in ${city}: a simple guide
+H2: What to check before you book
+H2: Questions to ask any provider
+H2: Common mistakes to avoid
+H2: What affects the price?
+H2: Final checklist before you decide
+
+FAQ
+Q: How much does ${s.toLowerCase()} cost in ${city}?
+A: [Real price, price range, or "Contact us for a quote based on your needs."]
+Q: How do I book?
+A: [Real booking step — phone, form, WhatsApp or online booking link.]
+Q: How long does it take?
+A: [Real timeframe from the client.]
+Q: Which areas do you cover?
+A: We cover ${city} and [nearby areas].
+
+IMAGE ALT TEXTS
+- "${s} at ${b} in ${city}"
+- "Team member providing ${s.toLowerCase()} in ${city}"
+- "Inside ${b}, ${city}"
+
+OPEN GRAPH
+OG title: ${kw.replace(/\b\w/g,c=>c.toUpperCase())} | ${b}
+OG description: ${s} in ${city} by ${b}. [One real benefit.] Contact us today.
+
+INTERNAL LINKS TO ADD
+- Link to the main services page, contact/booking page, and one related service page using natural anchor text.`;
+}
+
+/* Website Content */
+function buildContent(){
+  const b=$('cBusiness').value.trim()||'[Business Name]',what=$('cWhat').value.trim()||'[what the business does]',
+        city=$('cCity').value.trim()||'[City]',aud=$('cAudience').value.trim()||'our customers',
+        tone=$('cTone').value.trim()||'Warm, clear, professional',cta=$('cCta').value.trim()||'Contact us today';
+  const services=($('cServices').value.split('\n').map(x=>x.trim()).filter(Boolean));
+  const svc=(services.length?services:['[Service 1]','[Service 2]','[Service 3]'])
+    .map(s=>`${s}\nClear, reliable ${s.toLowerCase()} for ${aud} in ${city}. [Add the real detail: what is included, who it is for, and the price or "contact us for a quote".]`).join('\n\n');
+  return `WEBSITE CONTENT — ${b}
+Tone: ${tone}
+
+HERO
+Heading: ${what} in ${city}, done properly.
+Subheading: ${b} helps ${aud} with clear communication, honest guidance and work that is checked before delivery.
+Button: ${cta}
+Second button: View our services
+
+ABOUT
+Welcome to ${b}. We provide ${what.toLowerCase()} for ${aud} across ${city}. [Add the real story: when the business started, who runs it, and what makes it different — only facts the client confirms.] Our promise is simple: clear prices where possible, honest timelines, and no surprises.
+
+SERVICES
+${svc}
+
+WHY CHOOSE US
+- Clear communication: you always know the next step.
+- Checked before delivery: every detail is reviewed before you see it.
+- Honest guidance: if something is not right for you, we will say so.
+- Local and reachable: based in ${city}, easy to contact at [phone] / [email].
+
+PROCESS
+1. Tell us what you need — call, message or send the form.
+2. We confirm details, timing and price in writing.
+3. We do the work and keep you updated.
+4. You review the result, we fix anything needed, then deliver.
+
+REVIEWS
+[Use real customer reviews only, with the customer's name and permission. Never invent a review, rating or testimonial.]
+
+FAQ
+Q: How do I get started?
+A: ${cta} and tell us what you need. We will reply with the next step.
+Q: What does it cost?
+A: [Real price, range, or "Contact us for a quote."]
+Q: Which areas do you cover?
+A: ${city} and [nearby areas].
+Q: How long does it take?
+A: [Real timeframe from the client.]
+
+CONTACT
+Ready to start? Contact ${b} today.
+Phone: [phone number]
+Email: [email address]
+Address: [business address]
+Hours: [opening hours]
+
+FOOTER
+${b} — ${what} in ${city}. © [year] ${b}. All rights reserved.
+
+SHOPIFY PRODUCT DESCRIPTION (template)
+[Product name] — made for [who it is for]. [Key benefit in one sentence.] Includes: [size/material/contents]. Delivery: [real delivery detail]. Returns: [real returns detail]. Price: [real price].
+
+SHOPIFY COLLECTION DESCRIPTION (template)
+Shop ${b} [collection name] for ${aud}. Every item is checked before dispatch. [Add one true detail about this collection.]`;
+}
+
+/* Messages */
+function buildMessage(){
+  const name=$('mName').value.trim()||'[Name]',topic=$('mTopic').value.trim()||'your project',
+        link=$('mLink').value.trim(),detail=$('mDetail').value.trim();
+  const linkLine=link?`\n\nLink: ${link}`:'';
+  const map={
+delivery:`Hi ${name}, good news — ${topic} is ready for your review.${detail?' '+detail+'.':''}${linkLine}\n\nPlease take a look and let me know if you would like any changes. I have checked the pages, links and mobile layout before sending this to you.`,
+revision:`Hi ${name}, thank you for the feedback on ${topic}. I have noted every point and I am working on the changes now.${detail?' '+detail+'.':''}\n\nI will send the updated version for your review once it is checked. If anything else comes to mind, please send it in one message so nothing is missed.`,
+content:`Hi ${name}, to finish ${topic} properly, I need a few things from you:\n\n1. Logo (best quality file you have)\n2. Real photos you want on the site\n3. Services and prices you want shown\n4. Phone, email, address and opening hours\n5. Social media links\n\nPlease send whatever you have — I will use only your real information and will not invent prices or reviews.`,
+followup:`Hi ${name}, just following up on ${topic}.${detail?' '+detail+'.':''}${linkLine}\n\nWhenever you are ready, reply here and I will take the next step straight away.`,
+caption:`${topic.charAt(0).toUpperCase()+topic.slice(1)} ✨\n\n${detail||'Quality work, clear communication, and delivery that is checked before it reaches you.'}\n\nSend us a message to get started.\n\n#SmallBusiness #WebDesign #OnlineStore #BusinessGrowth #SupportLocal`,
+reel:`REEL HOOK (first 2 seconds): "Stop scrolling — ${topic} can look like this."\n\nSHOT 1 (0-3s): Close-up of the problem / before state. On-screen text: "Before"\nSHOT 2 (3-7s): The work in progress, quick cuts. On-screen text: "${detail||'Checked at every step'}"\nSHOT 3 (7-12s): Final result, slow reveal. On-screen text: "After"\nSHOT 4 (12-15s): Logo/name + call to action. On-screen text: "Message us to start yours"\n\nCaption: ${topic} — done properly, checked before delivery. Message us to start yours.`
+  };
+  return map[$('mType').value];
+}
+document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{
+  const kind=b.dataset.gen;
+  if(kind==='prompt')$('promptOut').value=buildPrompt();
+  if(kind==='seo')$('seoOut').value=buildSeo();
+  if(kind==='content')$('contentOut').value=buildContent();
+  if(kind==='message')$('messageOut').value=buildMessage();
+  toast('Generated — review it, then copy');
+});
+
+/* Checklists */
+const COMMON=['No dummy, Latin or placeholder text anywhere','No placeholder email, address or phone number','All menu and button links open the correct page (no "#" links)','Every page has a unique SEO title and meta description','One clear H1 on every page','Images are real, sharp and have alt text','Phone, email and social links are real and tested','Contact form test enquiry sent and received','Mobile layout checked on a small phone width','Prices, reviews and offers are real and client-approved','Spelling checked, including headings and buttons','Favicon and logo look correct','Footer details and copyright are correct'];
+const CHECKLISTS={
+'General':COMMON,
+'WordPress / Elementor':[...COMMON,'Built with native Elementor widgets, very little custom code','Header and footer are in Theme Builder and show on every page','No whole section built as one HTML widget','Plugins and theme are updated, unused plugins removed','Permalinks, sitemap and robots checked','Admin login details ready to hand over securely'],
+'Shopify':[...COMMON,'Products have real names, prices, photos and variants','Collections are organised and linked from the menu','Cart drawer, discounts and checkout tested end to end','Shipping, taxes and policies are set up','Order confirmation email checked','Mobile product page and checkout checked'],
+'Wix':[...COMMON,'Mobile editor checked separately from desktop','Booking/contact form connected and tested','SEO title and meta set per page','Site is published and the live link opens correctly'],
+'GoHighLevel':[...COMMON,'Lead form is connected to the CRM','Test lead appears in the CRM with correct details','Calendar booking tested if used','Thank-you page and follow-up workflow checked','Mobile funnel layout checked'],
+'Cinematic Website':[...COMMON,'Cinematic loading and transitions run smoothly','Storyboard shots play in the planned order, not a static page','Animation does not block buttons or forms','Mobile performance checked, no heavy lag','Call to action is visible after the cinematic sections'],
+'Admin Panel / Dashboard':[...COMMON,'Owner/admin login works and wrong password is rejected','Roles and permissions tested for each user type','Add, edit and delete tested with confirmation','Draft and publish flow tested','Search, filters and reports show correct data','Demo data is clearly labelled or removed']
+};
+$('clPlatform').innerHTML=Object.keys(CHECKLISTS).map(k=>`<option>${k}</option>`).join('');
+const CL_KEY='uzair-upastra-checklists-v1';
+const loadCl=()=>{try{return JSON.parse(localStorage.getItem(CL_KEY)||'{}')}catch{return{}}};
+function renderChecklist(){
+  const platform=$('clPlatform').value,items=CHECKLISTS[platform],state=loadCl()[platform]||[];
+  $('clList').innerHTML=items.map((item,i)=>`<label class="check"><input type="checkbox" data-cl="${i}" ${state.includes(i)?'checked':''}><span>${esc(item)}</span></label>`).join('');
+  const done=state.filter(i=>i<items.length).length;
+  $('clProgress').value=items.length?Math.round(done/items.length*100):0;
+  $('clProgressText').textContent=`${platform}: ${done}/${items.length} checking points done`;
+  document.querySelectorAll('[data-cl]').forEach(cb=>cb.onchange=()=>{
+    const all=loadCl();const cur=new Set(all[platform]||[]);
+    cb.checked?cur.add(Number(cb.dataset.cl)):cur.delete(Number(cb.dataset.cl));
+    all[platform]=[...cur];localStorage.setItem(CL_KEY,JSON.stringify(all));renderChecklist();
+  });
+}
+$('clPlatform').onchange=renderChecklist;
+$('clReset').onclick=()=>{const all=loadCl();delete all[$('clPlatform').value];localStorage.setItem(CL_KEY,JSON.stringify(all));renderChecklist()};
+$('clCopy').onclick=()=>{
+  const platform=$('clPlatform').value,state=loadCl()[platform]||[];
+  const text=`Delivery Checklist — ${platform}\n`+CHECKLISTS[platform].map((item,i)=>`${state.includes(i)?'[DONE]':'[PARTIAL]'} ${item}`).join('\n');
+  copyText(text);
+};
+renderChecklist();renderLibrary();
+</script>
+</body>
+</html>
